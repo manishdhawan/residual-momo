@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond Price Momentum — Residual Momentum & Volatility Scaling</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:        #0f0e0c;
+    --ink-2:      #3a3830;
+    --ink-3:      #6b6860;
+    --rule:       #e2dfd6;
+    --accent:     #c94f1a;
+    --accent-2:   #1a4fc9;
+    --bg:         #faf8f4;
+    --bg-2:       #f2efe8;
+    --mono:       'DM Mono', monospace;
+    --serif:      'DM Serif Display', Georgia, serif;
+    --sans:       'Instrument Sans', system-ui, sans-serif;
+  }
+
+  html { font-size: 18px; background: var(--bg); color: var(--ink); }
+
+  body {
+    font-family: var(--sans);
+    font-weight: 400;
+    line-height: 1.75;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── HEADER ── */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding: 2.5rem 0 1.5rem;
+    margin-bottom: 3.5rem;
+  }
+  .masthead .kicker {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.1;
+    color: var(--ink);
+    max-width: 660px;
+    margin-bottom: 1.2rem;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+
+  .byline {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    border-top: 0.5px solid var(--rule);
+    padding-top: 1rem;
+    margin-top: 1rem;
+  }
+
+  /* ── BODY TEXT ── */
+  p { margin-bottom: 1.4rem; color: var(--ink-2); font-size: 1rem; }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 1.85rem;
+    color: var(--ink);
+    margin: 3rem 0 0.9rem;
+    line-height: 1.2;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 2.2rem 0 0.6rem;
+  }
+
+  /* ── PULL QUOTE ── */
+  blockquote {
+    border-left: 3px solid var(--accent);
+    margin: 2.5rem 0;
+    padding: 0.8rem 0 0.8rem 1.8rem;
+  }
+  blockquote p {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.45;
+    margin: 0;
+  }
+  blockquote cite {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+    letter-spacing: 0.1em;
+    margin-top: 0.7rem;
+  }
+
+  /* ── FORMULA BOX ── */
+  .formula-box {
+    background: var(--bg-2);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent-2);
+    padding: 1.4rem 1.6rem;
+    margin: 2rem 0;
+    border-radius: 2px;
+  }
+  .formula-box .label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 0.7rem;
+  }
+  .formula-box code {
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    color: var(--ink);
+    display: block;
+    line-height: 2;
+  }
+  .formula-box .note {
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    margin-top: 0.7rem;
+    line-height: 1.5;
+  }
+
+  /* ── CONCEPT CARDS ── */
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin: 2.2rem 0;
+  }
+  @media (max-width: 560px) { .card-row { grid-template-columns: 1fr; } }
+
+  .concept-card {
+    border: 1px solid var(--rule);
+    padding: 1.3rem 1.4rem;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .concept-card .card-num {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--rule);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .concept-card h4 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.02em;
+  }
+  .concept-card p {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-3);
+    margin: 0;
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+    font-size: 0.85rem;
+  }
+  .compare-table th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0.6rem 1rem;
+    text-align: left;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--bg);
+  }
+  .compare-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 0.5px solid var(--rule);
+    color: var(--ink-2);
+    vertical-align: top;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .tag-r { background: #fde8e0; color: #8b3010; }
+  .tag-g { background: #e0f0e5; color: #1a5c30; }
+
+  /* ── SCALAR VISUAL ── */
+  .scalar-demo {
+    background: var(--bg-2);
+    border: 1px solid var(--rule);
+    padding: 1.6rem;
+    margin: 2rem 0;
+    border-radius: 2px;
+  }
+  .scalar-demo .sd-title {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 1.2rem;
+  }
+  .scalar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.82rem;
+  }
+  .scalar-row:last-child { margin-bottom: 0; }
+  .scalar-label { width: 130px; color: var(--ink-3); font-family: var(--mono); font-size: 0.72rem; flex-shrink: 0; }
+  .scalar-bar-wrap { flex: 1; background: var(--rule); height: 8px; border-radius: 1px; overflow: hidden; }
+  .scalar-bar { height: 100%; border-radius: 1px; }
+  .scalar-val { width: 60px; text-align: right; font-family: var(--mono); font-size: 0.78rem; color: var(--ink); font-weight: 500; flex-shrink: 0; }
+
+  /* ── INDIA NOTES ── */
+  .india-box {
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    padding: 1.4rem 1.6rem;
+    margin: 2.5rem 0;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .india-box .ib-head {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .india-box ul {
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+    font-size: 0.88rem;
+    line-height: 1.9;
+  }
+
+  /* ── FOOTER ── */
+  .post-footer {
+    border-top: 1px solid var(--rule);
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    line-height: 1.8;
+  }
+
+  /* ── DROPCAP ── */
+  .dropcap::first-letter {
+    font-family: var(--serif);
+    font-size: 4.2rem;
+    line-height: 0.75;
+    float: left;
+    margin-right: 0.1em;
+    margin-top: 0.08em;
+    color: var(--accent);
+  }
+
+  /* ── RULE ── */
+  hr { border: none; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="kicker">Quantitative Methods · Factor Investing</div>
+  <h1>Beyond Price Momentum: <em>Residual Momentum</em> and Volatility Scaling</h1>
+  <div class="byline">BASED ON BALTUSSEN, DOM, VAN VLIET & VIDOJEVIC (2026) &nbsp;·&nbsp; CFA INSTITUTE ENTERPRISING INVESTOR</div>
+</div>
+
+<p class="dropcap">Most practitioners think of momentum as a single number: buy last year's winners, sell last year's losers. This view is thirty years old. The academic literature has moved significantly further, and the practical implications for portfolio construction are substantial. Two concepts in particular — residual momentum and volatility scaling — deserve serious attention from any allocator running a systematic equity strategy.</p>
+
+<p>This post unpacks both. Not the theory in isolation, but how they connect, why they work, and what it means for actual implementation in Indian markets.</p>
+
+<hr>
+
+<h2>The Problem with Plain Price Momentum</h2>
+
+<p>Standard 12-1 month price momentum works. Across geographies and time periods, buying recent winners and selling recent losers has generated positive returns. But it comes with a specific and well-documented failure mode: momentum crashes.</p>
+
+<p>When markets reverse sharply after a prolonged trend — as they did in 2009 and briefly in 2020 — momentum portfolios experience drawdowns that are disproportionate to their volatility. Strategies that looked efficient suddenly exhibit negative skewness and excess kurtosis. Investors capitulate. The premium disappears for the people who needed it most.</p>
+
+<blockquote>
+  <p>"Price momentum conflates two distinct signals: the factor exposure of the winning stock, and the stock's own idiosyncratic performance. Only one of those is actually momentum."</p>
+  <cite>— Blitz, Huij & Martens (2011), adapted</cite>
+</blockquote>
+
+<p>This is the core insight that leads to residual momentum.</p>
+
+<hr>
+
+<h2>Residual Momentum</h2>
+
+<h3>The Concept</h3>
+
+<p>A stock's return over any period is not purely its own story. It is partly driven by the market going up or down, partly by its sector rotating in or out of favour, and partly by something genuinely specific to that company — its earnings surprise, its competitive dynamics, its management execution.</p>
+
+<p>Standard price momentum picks up all of these together. Residual momentum isolates only the last part: the component of a stock's return that cannot be explained by common factor exposures.</p>
+
+<div class="formula-box">
+  <div class="label">Decomposition</div>
+  <code>R<sub>i,t</sub> = α + β·R<sub>market,t</sub> + ε<sub>i,t</sub></code>
+  <code>Residual momentum = Σ ε<sub>i,t</sub>  over formation window</code>
+  <div class="note">Where ε is the OLS residual from regressing each stock's monthly returns on the equal-weighted market return. Rank stocks cross-sectionally on the sum of residuals. Formation window: 11 months, skip 1.</div>
+</div>
+
+<h3>Why It Performs Better</h3>
+
+<div class="card-row">
+  <div class="concept-card">
+    <div class="card-num">01</div>
+    <h4>Lower factor loading</h4>
+    <p>Residual momentum portfolios have smaller market beta and value exposure than price momentum. Less correlated with known risk factors means the alpha is more genuine.</p>
+  </div>
+  <div class="concept-card">
+    <div class="card-num">02</div>
+    <h4>Reduced crash risk</h4>
+    <p>Momentum crashes are partly driven by the beta of winner stocks reverting simultaneously. By removing market exposure from the signal, residual momentum is less exposed to this reversal mechanism.</p>
+  </div>
+  <div class="concept-card">
+    <div class="card-num">03</div>
+    <h4>Higher information ratio</h4>
+    <p>The signal-to-noise ratio improves because you are ranking on company-specific information rather than market noise that affects all stocks equally.</p>
+  </div>
+  <div class="concept-card">
+    <div class="card-num">04</div>
+    <h4>Complements other signals</h4>
+    <p>Because residual momentum is orthogonal to factor returns by construction, it adds diversification when combined with price momentum, 52-week high, and industry momentum signals.</p>
+  </div>
+</div>
+
+<h3>Comparison with Price Momentum</h3>
+
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>Characteristic</th>
+      <th>Price Momentum</th>
+      <th>Residual Momentum</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signal source</td>
+      <td>Total return (factor + idiosyncratic)</td>
+      <td>Idiosyncratic return only</td>
+    </tr>
+    <tr>
+      <td>Market beta</td>
+      <td>Moderate to high in winner leg</td>
+      <td>Lower, closer to zero by construction</td>
+    </tr>
+    <tr>
+      <td>Crash exposure</td>
+      <td><span class="tag tag-r">Higher</span></td>
+      <td><span class="tag tag-g">Lower</span></td>
+    </tr>
+    <tr>
+      <td>Computation</td>
+      <td>Simple: P(t-1)/P(t-12) - 1</td>
+      <td>Requires OLS regression per stock per period</td>
+    </tr>
+    <tr>
+      <td>Sharpe improvement vs price momentum</td>
+      <td>Baseline</td>
+      <td><span class="tag tag-g">Meaningfully higher</span> in most markets</td>
+    </tr>
+    <tr>
+      <td>Data requirement</td>
+      <td>Prices only</td>
+      <td>Prices + market index returns</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Volatility Scaling</h2>
+
+<h3>The Concept</h3>
+
+<p>Volatility scaling is a position-sizing rule with a single objective: hold a constant level of risk through time, not a constant position size. Most portfolios do the opposite — they hold fixed weights and let the risk float. During calm markets, the portfolio is underrisked. During turbulent markets, it is overrisked. Volatility scaling corrects this asymmetry.</p>
+
+<div class="formula-box">
+  <div class="label">The Scalar</div>
+  <code>scalar(t) = target_vol / realized_vol(t)</code>
+  <code>position_size(t) = base_weight × scalar(t)</code>
+  <div class="note">target_vol: desired annualised portfolio volatility (e.g. 16% for an Indian equity strategy). realized_vol: rolling 6-month annualised standard deviation of the portfolio's own returns. scalar is capped at 2.0 to prevent excessive leverage.</div>
+</div>
+
+<h3>What It Looks Like in Practice</h3>
+
+<div class="scalar-demo">
+  <div class="sd-title">Illustrative scalar across market regimes — ₹1 crore portfolio, 16% vol target</div>
+  <div class="scalar-row">
+    <div class="scalar-label">Calm bull (8% vol)</div>
+    <div class="scalar-bar-wrap"><div class="scalar-bar" style="width:100%; background:#c94f1a;"></div></div>
+    <div class="scalar-val">2.0× (cap)</div>
+  </div>
+  <div class="scalar-row">
+    <div class="scalar-label">Normal (16% vol)</div>
+    <div class="scalar-bar-wrap"><div class="scalar-bar" style="width:50%; background:#1a4fc9;"></div></div>
+    <div class="scalar-val">1.0×</div>
+  </div>
+  <div class="scalar-row">
+    <div class="scalar-label">Elevated (24% vol)</div>
+    <div class="scalar-bar-wrap"><div class="scalar-bar" style="width:33%; background:#888;"></div></div>
+    <div class="scalar-val">0.67×</div>
+  </div>
+  <div class="scalar-row">
+    <div class="scalar-label">Crisis (48% vol)</div>
+    <div class="scalar-bar-wrap"><div class="scalar-bar" style="width:17%; background:#888;"></div></div>
+    <div class="scalar-val">0.33×</div>
+  </div>
+</div>
+
+<h3>Why It Reduces Drawdowns</h3>
+
+<p>Momentum crashes are almost always preceded by rising volatility. The portfolio starts moving more violently before the actual crash lands. Volatility scaling detects this through the realized vol estimate and mechanically reduces position size — before the worst day arrives, not after.</p>
+
+<p>This is not prediction. It is reaction to observable turbulence. The strategy runs smaller when markets are choppy, and larger when they are calm. The net effect, documented by Barroso and Santa-Clara (2015) and confirmed by Baltussen et al. (2026), is a dramatic improvement in risk-adjusted returns and maximum drawdown.</p>
+
+<blockquote>
+  <p>"Risk-managed momentum delivers annualized returns of nearly 18% at volatility comparable to standard momentum, with drawdowns cut nearly in half."</p>
+  <cite>— Baltussen, Dom, Van Vliet & Vidojevic (2026)</cite>
+</blockquote>
+
+<h3>The Tradeoff</h3>
+
+<p>Volatility scaling reduces gross returns slightly when it cuts exposure during periods that turn out not to be crashes. There will be episodes where realized vol rises, the scalar drops to 0.6, and then the market rallies — you participated at 60% of your normal size and underperformed a static allocation. This is the cost. The benefit is that during the episodes where the turbulence is genuine, you are already running small before the damage is done.</p>
+
+<p>For long-only mandates without leverage, the scalar can only go below 1. The residual capital sits in liquid overnight funds — in India, effectively earning the repo rate. For long-short F&O books, the scalar can run above 1 when realized vol is low, subject to margin availability under SEBI peak margin rules.</p>
+
+<hr>
+
+<h2>Combining Them: The EW_ALL Framework</h2>
+
+<p>The Baltussen et al. paper proposes combining multiple momentum signals — price momentum, residual momentum, 52-week high anchor, industry momentum, and fundamental momentum — by equal-weighting their cross-sectional ranks. The composite signal (EW_ALL) is then fed into a volatility-scaled portfolio construction.</p>
+
+<p>The rationale for equal-weighting over optimisation is robustness. Estimated signal weights are noisy and overfit to historical data. Equal-weighting is naive but stable. In out-of-sample tests, it outperforms optimised combinations because it does not overfit to any particular period's return structure.</p>
+
+<div class="formula-box">
+  <div class="label">EW_ALL composite rank</div>
+  <code>composite(i,t) = mean[ rank(price_mom), rank(resid_mom),</code>
+  <code>                        rank(52w_high), rank(industry_mom) ]</code>
+  <code>then re-rank composite cross-sectionally</code>
+  <div class="note">Each signal is ranked to a 0–1 percentile before averaging, ensuring no single signal dominates due to differences in scale or volatility.</div>
+</div>
+
+<hr>
+
+<h2>Implementation in Indian Markets</h2>
+
+<div class="india-box">
+  <div class="ib-head">India-specific considerations</div>
+  <ul>
+    <li><strong>Universe:</strong> Nifty 500 provides ~95% of NSE free-float market cap. Restricting to stocks with ADT above ₹10 crore filters out illiquid names where residual momentum signals are noisy.</li>
+    <li><strong>Residual momentum computation:</strong> Use Nifty 500 equal-weighted return as the market factor. OLS regression per stock over an 11-month rolling window. Computationally intensive for 700+ stocks — budget 1–2 minutes per backtest run.</li>
+    <li><strong>Vol scaling target:</strong> Nifty 500 historical realised vol is ~16–18% annualised. Set target_vol to 16% as a starting point. Do not use Nifty 50 vol — it understates the volatility of a broad momentum portfolio.</li>
+    <li><strong>Short-selling constraints:</strong> Physical short-selling is only available in F&O-eligible stocks (~200 names). For long-only mandates, apply the scalar only downward (cap at 1.0) and park residual in LIQUIDBEES or overnight funds.</li>
+    <li><strong>Transaction costs:</strong> At a 15-day rebalance with ~5 name changes per period, round-trip cost (STT + brokerage + stamp) is approximately 0.16% per trade. Annual drag: ~1.0–1.2% of AUM. Factor this into return expectations before comparing to a benchmark.</li>
+    <li><strong>Residual lookback:</strong> 11 months with 1-month skip is standard. In Indian markets, 6-month residual momentum has also shown significance — worth testing both.</li>
+  </ul>
+</div>
+
+<hr>
+
+<h2>What the Evidence Actually Shows</h2>
+
+<p>Across the four signals tested in Baltussen et al. — US, international developed, and emerging markets — the pattern is consistent: multidimensional composite momentum delivers higher Sharpe ratios than any single signal. Adding volatility scaling to the composite further reduces maximum drawdown by roughly 40–50% while preserving most of the return.</p>
+
+<p>For Indian markets specifically, the relevant question is whether the premium survives realistic transaction costs and implementation constraints. At 15-day rebalance with top-20 concentration and a 750-stock universe, the gross alpha is large enough that the cost drag does not eliminate the edge. Whether it survives at higher AUM — where impact cost becomes material — requires stock-specific liquidity analysis that goes beyond what a backtest can show.</p>
+
+<p>Residual momentum in particular is underexplored in Indian equities relative to its evidence base in developed markets. The OLS computation is a minor implementation burden that most practitioners avoid, which means the signal is less crowded. That is likely to change as systematic investing grows in India.</p>
+
+<hr>
+
+<div class="post-footer">
+  REFERENCES: Baltussen, Dom, Van Vliet & Vidojevic (2026). "Momentum investing: A stronger, more resilient framework for long-term allocators." CFA Institute Enterprising Investor. · Blitz, Huij & Martens (2011). "Residual Momentum." Journal of Empirical Finance. · Barroso & Santa-Clara (2015). "Momentum Has Its Moments." Journal of Financial Economics. · Jegadeesh & Titman (1993). "Returns to Buying Winners and Selling Losers." Journal of Finance. · George & Hwang (2004). "The 52-Week High and Momentum Investing." Journal of Finance. · Moskowitz & Grinblatt (1999). "Do Industries Explain Momentum?" Journal of Finance.
+  <br><br>
+  FOR INFORMATION ONLY. NOT INVESTMENT ADVICE. PAST PERFORMANCE DOES NOT GUARANTEE FUTURE RESULTS.
+</div>
+
+</body>
+</html>
